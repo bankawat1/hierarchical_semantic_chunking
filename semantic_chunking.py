@@ -8,6 +8,8 @@ from typing import List
 
 import re
 import time
+from datetime import datetime
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import subprocess
@@ -15,7 +17,7 @@ import logging
 logger = logging.getLogger(__name__)  # Create a logger for this module 
 
 #Declaring constants
-BUFFER_SIZE = 7
+BUFFER_SIZE = 20
 LLM_MAX_TOKENS = 8000
 THRESHOLD_DECREASING_SPEED = 0.1
 
@@ -316,7 +318,7 @@ def log_distances_img_file(distances, opv):
     sns.lineplot(x=range(len(distances)), y=distances)
     plt.scatter(opv, [distances[i] for i in opv], color='red')
     plt.title('Cosine Distances with Optimal Peak Values')
-    plt.savefig('cosine_distances.png')
+    plt.savefig(f'cosine_distances_{datetime.now().strftime("%Y%m%d_%H%M%S")}.png')
     plt.clf()
 
 
