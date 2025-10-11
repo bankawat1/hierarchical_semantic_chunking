@@ -258,6 +258,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "seaborn" },
     { name = "sentence-transformers" },
+    { name = "torch" },
 ]
 
 [package.metadata]
@@ -265,6 +266,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "seaborn", specifier = ">=0.13.2" },
     { name = "sentence-transformers", specifier = ">=5.1.0" },
+    { name = "torch", specifier = ">=2.8.0" },
 ]
 
 [[package]]

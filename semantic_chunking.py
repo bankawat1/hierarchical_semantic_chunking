@@ -5,6 +5,7 @@ import seaborn as sns
 from sklearn.metrics.pairwise import cosine_similarity
 # import gpt_ada_embedding_api
 from typing import List
+import torch
 
 import re
 import time
@@ -15,11 +16,13 @@ import matplotlib.pyplot as plt
 import subprocess
 import logging
 logger = logging.getLogger(__name__)  # Create a logger for this module 
+import pdb
 
 #Declaring constants
-BUFFER_SIZE = 20
+BUFFER_SIZE = 7
 LLM_MAX_TOKENS = 8000
 THRESHOLD_DECREASING_SPEED = 0.1
+MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2' #'google/embeddinggemma-300m'
 
 # process data
 def pre_process_data(conv: str):
@@ -84,8 +87,13 @@ if USE_SENTENCE_TRANSFORMER:
 
     from sentence_transformers import SentenceTransformer, util
 
-    sent_model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
+    sent_model = SentenceTransformer(f'{MODEL_NAME}', device='cuda' if torch.cuda.is_available() else 'cpu')
     print('SentenceTransformer model loaded')
+
+    # print(torch.__version__)  # Check PyTorch version
+    # print(torch.version.cuda)  # Check CUDA version PyTorch was built with
+    # print(torch.cuda.is_available())  # Check if CUDA is available
+    # pdb.set_trace()
 
 
 def get_sent_transformer_embeddings(comb_sent_prev,comb_sent_next):
@@ -100,6 +108,9 @@ def get_sent_transformer_embeddings(comb_sent_prev,comb_sent_next):
         A tuple containing numpy arrays of embeddings for previous and next sentences.
     """
     logger.debug("Generating sentence embeddings using SentenceTransformer model")
+
+    # embeddings_prev = sent_model.encode_document(comb_sent_prev, batch_size=32, show_progress_bar=True, convert_to_tensor=True)
+    # embeddings_next = sent_model.encode_document(comb_sent_next, batch_size=32, show_progress_bar=True, convert_to_tensor=True)
     
     embeddings_prev = sent_model.encode(comb_sent_prev,batch_size=128, show_progress_bar=True, convert_to_tensor=True)
     logger.debug("embeddings_prev.shape: %s", embeddings_prev.shape)
@@ -152,7 +163,7 @@ def calculate_cosine_distance(sentences, norm_emb_prev, norm_emb_next):
         similarity = cosine_similarity([norm_emb_prev[i]],[norm_emb_next[i]])[0][0]
 
         #convert to cosine distance
-        distance = 1 -  similarity
+        distance = -np.log(similarity)
 
         #append cosine distance to the list
         distances.append(distance)
@@ -379,3 +390,9 @@ def invoke_semantic_chunking(conv: str) -> List[str]:
     distances, sentences = calculate_cosine_distance(sentences, norm_emb_prev, norm_emb_next)
 
     return prepare_text_chunks(processed_data, distances)
+
+
+from huggingface_hub import login
+
+# Log in with your token
+login(token="huggingface_token")

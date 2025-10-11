@@ -8,4 +8,7 @@ dependencies = [
     "pyyaml>=6.0.2",
     "seaborn>=0.13.2",
     "sentence-transformers>=5.1.0",
+    "torch>=2.8.0",
 ]
+
+
